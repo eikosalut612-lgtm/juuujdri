@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a1a">
+<title>para a juuj</title>
+<style>
+  :root{
+    --night: #0a0a1a;
+    --night-2: #12122a;
+    --gold: #e8c468;
+    --gold-soft: rgba(232,196,104,0.35);
+    --pink: #f6b9cb;
+    --pink-soft: rgba(246,185,203,0.4);
+    --blush: #dd9d95;
+    --cream: #f4ede0;
+    --lavender: #8d87b5;
+    --glass: rgba(18,18,42,0.72);
+    --glass-border: rgba(232,196,104,0.32);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{
+    scroll-behavior:smooth;
+    color-scheme:dark;
+    background:var(--night);
+  }
+
+  body{
+    background:var(--night) !important;
+    color:var(--cream);
+    font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  canvas#stars{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  .veil{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(221,157,149,0.06), transparent),
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(232,196,104,0.05), transparent);
+    pointer-events:none;
+  }
+
+  main{position:relative; z-index:2;}
+
+  /* ---------- rail ---------- */
+  .rail{
+    position:fixed;
+    right:2.5rem;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:10;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0;
+  }
+  .rail-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:rgba(232,196,104,0.18);
+    border:1px solid var(--gold-soft);
+    position:relative;
+    transition:background 0.6s ease, box-shadow 0.6s ease;
+    flex-shrink:0;
+  }
+  .rail-dot.lit{
+    background:var(--pink);
+    box-shadow:0 0 12px 2px var(--pink-soft);
+  }
+  .rail-dot::after{
+    content:attr(data-label);
+    position:absolute;
+    right:16px;
+    top:50%;
+    transform:translateY(-50%);
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.6rem;
+    letter-spacing:0.1em;
+    color:var(--lavender);
+    white-space:nowrap;
+    opacity:0;
+    transition:opacity 0.4s ease;
+  }
+  .rail-dot.lit::after{opacity:0.7;}
+  .rail-line{
+    width:1px;
+    height:48px;
+    background:rgba(232,196,104,0.12);
+    position:relative;
+    overflow:hidden;
+  }
+  .rail-line::after{
+    content:'';
+    position:absolute;
+    top:0;left:0;width:100%;
+    height:0%;
+    background:var(--pink);
+    transition:height 0.8s ease;
+  }
+  .rail-line.filled::after{height:100%;}
+
+  @media (max-width:900px){ .rail{display:none;} }
+
+  /* ---------- hero / letter ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:5rem 1.5rem;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.7rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--gold);
+    opacity:0.75;
+    margin-bottom:1.5rem;
+  }
+
+  .hero h1{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:400;
+    font-style:italic;
+    font-size:clamp(2rem, 6vw, 3.6rem);
+    line-height:1.15;
+    color:var(--cream);
+    max-width:16ch;
+    margin-bottom:2.5rem;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--pink);
+  }
+
+  .letter{
+    max-width:640px;
+    text-align:left;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:2px;
+    padding:clamp(1.75rem, 5vw, 3.25rem);
+    backdrop-filter:blur(6px);
+    box-shadow:0 30px 80px -30px rgba(0,0,0,0.6);
+  }
+
+  .letter p{
+    font-size:clamp(0.98rem, 1.6vw, 1.08rem);
+    line-height:1.85;
+    color:rgba(244,237,224,0.97);
+    margin-bottom:1.4rem;
+    font-weight:400;
+  }
+  .letter p:last-child{margin-bottom:0;}
+
+  .signature-line{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    color:var(--gold);
+  }
+
+  .adendo{
+    margin-top:2.25rem;
+    padding-top:1.75rem;
+    border-top:1px dashed rgba(232,196,104,0.25);
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    color:var(--lavender);
+    text-transform:uppercase;
+    text-align:center;
+  }
+
+  /* ---------- the question ---------- */
+  .question{
+    margin-top:2.75rem;
+    text-align:center;
+  }
+  .question h2{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(1.5rem, 4vw, 2.1rem);
+    color:var(--cream);
+    margin-bottom:2rem;
+  }
+
+  .choices{
+    display:flex;
+    gap:1.25rem;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  .choice{
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    padding:0.9rem 1.6rem;
+    border:1px solid var(--glass-border);
+    border-radius:2px;
+    background:rgba(244,237,224,0.03);
+    cursor:pointer;
+    font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size:1rem;
+    color:var(--cream);
+    transition:all 0.35s ease;
+    user-select:none;
+  }
+  .choice:hover{
+    border-color:var(--pink);
+    background:rgba(246,185,203,0.08);
+  }
+  .box{
+    width:20px;height:20px;
+    border:1px solid var(--pink-soft);
+    border-radius:50%;
+    position:relative;
+    flex-shrink:0;
+    transition:all 0.3s ease;
+  }
+  .box::after{
+    content:'';
+    position:absolute;
+    inset:4px;
+    border-radius:50%;
+    background:var(--pink);
+    transform:scale(0);
+    transition:transform 0.3s ease;
+  }
+  .choice.marked .box::after{transform:scale(1);}
+  .choice.marked{border-color:var(--pink); background:rgba(246,185,203,0.12);}
+
+  .response{
+    margin-top:2.25rem;
+    font-family:Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    font-size:1.1rem;
+    color:var(--pink);
+    min-height:1.6rem;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .response.show{opacity:1; transform:translateY(0);}
+
+  .scroll-cue{
+    margin-top:5rem;
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.65rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--lavender);
+    opacity:0.6;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0.6rem;
+  }
+  .scroll-cue span{
+    width:1px; height:32px;
+    background:linear-gradient(to bottom, var(--gold), transparent);
+    animation:pulse-cue 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse-cue{
+    0%,100%{opacity:0.3;}
+    50%{opacity:1;}
+  }
+
+  /* ---------- text sections ---------- */
+  .divider{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:1rem;
+    padding:3rem 1.5rem;
+    opacity:0.5;
+  }
+  .divider .line{
+    width:60px; height:1px;
+    background:linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .divider .mark{
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.7rem;
+    color:var(--gold);
+    letter-spacing:0.15em;
+  }
+
+  .text-section{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:4rem 1.5rem;
+  }
+
+  .text-card{
+    max-width:640px;
+    opacity:0;
+    transform:translateY(30px);
+    transition:opacity 1s ease, transform 1s ease;
+  }
+  .text-card.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .text-label{
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.7rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--gold);
+    opacity:0.8;
+    margin-bottom:1.75rem;
+    display:block;
+  }
+
+  .text-card p{
+    font-size:clamp(1rem, 1.8vw, 1.15rem);
+    line-height:1.95;
+    color:rgba(244,237,224,0.97);
+    margin-bottom:1.3rem;
+    font-weight:400;
+  }
+  .text-card p:last-child{margin-bottom:0;}
+
+  /* texto 2: poem styling */
+  .poem p{
+    line-height:1.7;
+    margin-bottom:0.15rem;
+    color:rgba(244,237,224,0.97);
+  }
+  .poem .breath{ height:1rem; }
+  .poem .accent{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    color:var(--gold);
+    font-size:1.15em;
+  }
+
+  /* texto 4: verse styling */
+  .verse p{
+    margin-bottom:0.9rem;
+  }
+  .verse .stanza-break{ height:0.6rem; }
+
+  .closing-word{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    font-size:1.4em;
+    color:var(--blush);
+  }
+
+  .text-card p.grifavel{
+    cursor:pointer;
+    position:relative;
+    padding:0.15rem 0.3rem;
+    margin-left:-0.3rem;
+    border-radius:2px;
+    transition:background 0.4s ease, color 0.4s ease;
+  }
+  .text-card p.grifavel:hover{
+    background:rgba(246,185,203,0.06);
+  }
+  .text-card p.grifavel.grifado{
+    background:rgba(246,185,203,0.14);
+    color:#fff;
+    box-shadow:inset 3px 0 0 var(--pink);
+  }
+  .grifar-hint{
+    display:block;
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.62rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--lavender);
+    opacity:0.6;
+    margin-bottom:1.5rem;
+  }
+  .grifo-count{
+    margin-top:1.5rem;
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.65rem;
+    letter-spacing:0.08em;
+    color:var(--pink);
+    opacity:0;
+    transition:opacity 0.4s ease;
+  }
+  .grifo-count.show{ opacity:0.85; }
+
+  .reply-section{
+    max-width:640px;
+    margin:0 auto;
+    padding:2rem 1.5rem 4rem;
+    text-align:center;
+  }
+  .reply-section h3{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(1.3rem, 3.5vw, 1.7rem);
+    color:var(--cream);
+    margin-bottom:0.75rem;
+  }
+  .reply-section p.hint{
+    font-size:0.9rem;
+    color:var(--lavender);
+    margin-bottom:1.5rem;
+  }
+  .reply-box{
+    width:100%;
+    min-height:120px;
+    background:rgba(18,18,42,0.72);
+    border:1px solid var(--glass-border);
+    border-radius:2px;
+    color:var(--cream);
+    font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size:1rem;
+    padding:1rem;
+    resize:vertical;
+  }
+  .reply-box:focus{ outline:none; border-color:var(--gold); }
+  .reply-actions{
+    margin-top:1rem;
+    display:flex;
+    gap:0.75rem;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .reply-actions button{
+    background:none;
+    border:1px solid var(--glass-border);
+    color:var(--cream);
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.7rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:0.7rem 1.4rem;
+    cursor:pointer;
+    transition:all 0.3s ease;
+  }
+  .reply-actions button:hover{ border-color:var(--gold); background:rgba(232,196,104,0.08); }
+  .reply-saved{
+    margin-top:1.1rem;
+    font-family:Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    color:var(--gold);
+    font-size:0.95rem;
+    opacity:0;
+    transition:opacity 0.5s ease;
+  }
+  .reply-saved.show{ opacity:1; }
+  .saved-message{
+    margin-top:2rem;
+    text-align:left;
+    background:rgba(232,196,104,0.06);
+    border:1px solid var(--glass-border);
+    border-radius:2px;
+    padding:1.25rem 1.5rem;
+    display:none;
+  }
+  .saved-message.show{ display:block; }
+  .saved-message .label{
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.65rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:block;
+    margin-bottom:0.6rem;
+  }
+  .saved-message p{
+    color:rgba(244,237,224,0.9);
+    line-height:1.7;
+    font-size:0.95rem;
+    white-space:pre-wrap;
+  }
+
+  footer{
+    text-align:center;
+    padding:5rem 1.5rem 4rem;
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.65rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--lavender);
+    opacity:0.5;
+  }
+
+  /* ---------- celebration overlay ---------- */
+  .celebration{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:rgba(10,10,26,0.94);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    text-align:center;
+    padding:2rem;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.6s ease;
+  }
+  .celebration.show{
+    opacity:1;
+    pointer-events:all;
+  }
+  .celebration h3{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(2rem, 7vw, 3.5rem);
+    color:var(--pink);
+    margin-bottom:1rem;
+    text-shadow:0 0 30px var(--pink-soft);
+  }
+  .celebration p{
+    color:var(--cream);
+    opacity:0.85;
+    max-width:420px;
+    line-height:1.7;
+  }
+  .celebration button{
+    margin-top:2.5rem;
+    background:none;
+    border:1px solid var(--gold-soft);
+    color:var(--cream);
+    font-family:'Courier New', ui-monospace, monospace;
+    font-size:0.7rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:0.75rem 1.5rem;
+    cursor:pointer;
+    transition:all 0.3s ease;
+  }
+  .celebration button:hover{
+    border-color:var(--gold);
+    background:rgba(232,196,104,0.08);
+  }
+  canvas#burst{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="veil"></div>
+
+<div class="rail" id="rail">
+  <div class="rail-dot lit" data-label="carta"></div>
+  <div class="rail-line" id="line-0"></div>
+  <div class="rail-dot" data-label="01" id="dot-1"></div>
+  <div class="rail-line" id="line-1"></div>
+  <div class="rail-dot" data-label="02" id="dot-2"></div>
+  <div class="rail-line" id="line-2"></div>
+  <div class="rail-dot" data-label="03" id="dot-3"></div>
+  <div class="rail-line" id="line-3"></div>
+  <div class="rail-dot" data-label="04" id="dot-4"></div>
+</div>
+
+<main>
+
+  <section class="hero">
+    <div class="eyebrow">para a juuj</div>
+    <h1>seliga mor, <em>vem cá</em></h1>
+
+    <div class="letter">
+      <p>vc sempre diz "eu nunca vo ler os textos que vc escreve pra mim e blabla"</p>
+      <p>eu sei eu sei… eu sou chata com esse negocio ai de achar q porra eu sempre sou horrivel em td q me proponho a fzr…</p>
+      <p>btw eu to nesse momento ai do teu lado provavelmente tremendo p crl pensando q tu vai odiar tudo ne obv se nao nao seria a drielly mds viu nunca vi pessoa mais vergonhosa e q tem medo di tudo &gt;.&lt;</p>
+      <p>mas serio, enfim, tem alguns (textos) ai na frente q acho daora, e sempre q possivel quero q vc releia eles, pra vc ver o quanto eu te amo e te observo, mais doq vc pensa, ent obviamente eu sei q seria mt importante eu te pedir em namoro tb, e eu realmente sempre quis saber a sensação de fazer isso mds tou nervosa nunca pedi ngm em namoro vc eh a primeira <span class="signature-line">(((e a ultima)))</span></p>
+
+      <div class="adendo">um adendo importante</div>
+      <p style="margin-top:1.25rem; text-align:center;">eu n sei como vo ta se eu vou verbalizar d boa ou falar igual uma crianca q acabou d aprender a falar ent vo escrever aqui tambem aí tu marca aí.</p>
+
+      <div class="question">
+        <h2>quer namorar comigo?</h2>
+        <div class="choices">
+          <div class="choice" id="choice-sim" onclick="mark('sim')">
+            <span class="box"></span> sim ( )
+          </div>
+          <div class="choice" id="choice-nao" onclick="mark('nao')">
+            <span class="box"></span> nao ( )
+          </div>
+        </div>
+        <div class="response" id="response"></div>
+      </div>
+    </div>
+
+    <div class="scroll-cue"><span></span>role pra ver os textos</div>
+  </section>
+
+  <div class="divider"><div class="line"></div><span class="mark">01</span><div class="line"></div></div>
+
+  <section class="text-section">
+    <div class="text-card" data-index="1">
+      <span class="text-label">texto 01 — o começo</span>
+      <span class="grifar-hint">toque nas frases que mais tocarem em vc</span>
+      <p class="grifavel" onclick="toggleGrifo(this)">aquele dia no bar, quando conversamos frente a frente sobre cinema e tantas outras coisas, eu nem poderia imaginar que aquilo seria apenas o começo de tantas outras conversas intermináveis e tanto sentimento. sintomas que minha alma foi colocada no lugar e na hora certa, como se o destino soubesse que de alguma forma eu precisava te reencontrar.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">Eu sempre fico completamente fascinada quando penso nessa sincronicidade. É curioso como, em um momento qualquer do dia, minha mente volta para aquela primeira sensação de te ver, de descobrir aos poucos quem você era. E, toda vez que isso acontece, eu sinto a minha alma transbordar de paixao.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">desde aquele primeiro encontro, você deixou de ser apenas alguém interessante para se tornar o lugar onde meu corpo e minha alma se sente em paz.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">eu sou perdidamente apaixonada por vc, eu amo te admirar, eu amo te conhecer, vc é uma pessoa absurda, e eu me sinto tao sortuda por poder viver a vida ao seu lado juuj.</p>
+      <div class="grifo-count" id="grifo-count-1"></div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="line"></div><span class="mark">02</span><div class="line"></div></div>
+
+  <section class="text-section">
+    <div class="text-card poem" data-index="2">
+      <span class="text-label">texto 02 — o olhar</span>
+      <span class="grifar-hint">toque nas frases que mais tocarem em vc</span>
+      <p class="grifavel" onclick="toggleGrifo(this)">o seu olhar lume tem a pureza que desarma qualquer armadura</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">e me desarmou.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)"><span class="accent">oh como.</span></p>
+      <div class="breath"></div>
+      <p class="grifavel" onclick="toggleGrifo(this)">e esse olhar me faz acreditar no que nao sei nomear</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">e cada instante com vc, tem a força de um universo inteiro</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">e se eu pudesse explicar que os Deuses nos invejam por cada momento ser unico?</p>
+      <div class="breath"></div>
+      <p class="grifavel" onclick="toggleGrifo(this)">e se todo o tempo do mundo eu tivesse pra falar como te amo, eu seria capaz de estimar em palavras compreensíveis este amor?</p>
+      <p class="grifavel" onclick="toggleGrifo(this)"><span class="accent">magnânimo</span></p>
+      <p class="grifavel" onclick="toggleGrifo(this)">e se cada batida do meu coração fosse uma tentativa de traduzir o inefável, ainda assim eu fracassaria diante desse sentimento?</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">e se a lua guardasse a memória de tudo o que sentimos, ainda assim seria incapaz de registrar a vastfidão do que existe entre nos?</p>
+      <div class="grifo-count" id="grifo-count-2"></div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="line"></div><span class="mark">03</span><div class="line"></div></div>
+
+  <section class="text-section">
+    <div class="text-card" data-index="3">
+      <span class="text-label">texto 03 — assistindo</span>
+      <span class="grifar-hint">toque nas frases que mais tocarem em vc</span>
+      <p class="grifavel" onclick="toggleGrifo(this)">tem uma coisa que eu nunca te contei direito.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">às vezes eu paro de conversar no meio de uma frase porque começo a te observar.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">não é nem pela sua beleza, apesar de você ser ridiculamente linda.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">é porque existe alguma coisa na forma como você existe.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">o jeito que você franze a testa quando tenta lembrar de alguma coisa, o jeito que você mexe nas mãos enquanto fala, o jeito que você fala sempre muito empolgada sobre algo que vc gosta, o jeito que vc sorri antes msm de terminar uma frase engracada.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">e eu fico ali. assistindo.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">como se você fosse um daqueles filmes que a gente ama tanto que acaba reparando em detalhes diferentes toda vez que assiste.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">é estranho. porque eu nunca fui uma pessoa que admirava alguém desse jeito. eu admirava ideias, músicas, filmes, diretores… mas você conseguiu ocupar exatamente esse lugar.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">você virou uma das minhas coisas favoritas de contemplar.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">e sinceramente? acho que eu poderia passar uma vida inteira descobrindo pequenas versões suas sem nunca cansar.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">você continua sendo novidade, mesmo quando já conhece cada canto de mim.</p>
+      <div class="grifo-count" id="grifo-count-3"></div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="line"></div><span class="mark">04</span><div class="line"></div></div>
+
+  <section class="text-section">
+    <div class="text-card verse" data-index="4">
+      <span class="text-label">texto 04 — referência</span>
+      <span class="grifar-hint">toque nas frases que mais tocarem em vc</span>
+      <p class="grifavel" onclick="toggleGrifo(this)">esses dias eu tava pensando em alguma coisa completamente aleatória.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">não lembro nem o quê.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">só lembro que, no meio do pensamento, eu imaginei você.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">foi automático.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">como quando alguém já faz parte da paisagem da nossa vida.</p>
+      <div class="stanza-break"></div>
+      <p class="grifavel" onclick="toggleGrifo(this)">e eu achei isso tão bonito.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">porque não foi um esforço.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">não foi um "quero construir um futuro com ela".</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">foi só meu coração agindo como se isso já fosse verdade.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">como se toda lembrança boa que ainda nem aconteceu tivesse reservado um espaço pra você.</p>
+      <div class="stanza-break"></div>
+      <p class="grifavel" onclick="toggleGrifo(this)">eu gosto dessa ideia.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">a de que, daqui muitos anos, eu ainda vou ouvir alguma música qualquer, sentir do nada um cheiro doce, cozinhar algo absurdamente aleatorio do nada, assistir "sem querer" um filme bobo de romance kkkj, ou apenas passar horas andando e fazendo compras, ou slaaaa, comer algo diferente, tomar uma cervejinha ouvindo musica e fofocando, or sempre estar me desafiando de alguma forma, e pensar:</p>
+      <p class="grifavel" onclick="toggleGrifo(this)"><span class="accent">"a juuj ia gostar disso, ou, a juuj eh tudo isso e muito mais"</span></p>
+      <div class="stanza-break"></div>
+      <p class="grifavel" onclick="toggleGrifo(this)">você virou referência.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">de beleza.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">de conforto.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">de casa.</p>
+      <div class="stanza-break"></div>
+      <p class="grifavel" onclick="toggleGrifo(this)">e eu nem sei em que momento isso aconteceu.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">só sei que aconteceu tão naturalmente que hoje parece impossível imaginar a minha vida sem encontrar você em pequenas partes dela.</p>
+      <p class="grifavel" onclick="toggleGrifo(this)">eu te amo infinitamente meu <span class="closing-word">pezin</span>.</p>
+      <div class="grifo-count" id="grifo-count-4"></div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="line"></div><span class="mark">pra vc escrever</span><div class="line"></div></div>
+
+  <section class="reply-section">
+    <h3>e se vc quiser responder algo</h3>
+    <p class="hint">fica salvo aqui na pagina, so pra vc, pra sempre que reabrir</p>
+    <textarea class="reply-box" id="replyBox" placeholder="escreve aqui oq vc quiser dizer pra ela..."></textarea>
+    <div class="reply-actions">
+      <button onclick="saveReply()">guardar</button>
+      <button onclick="clearReply()">apagar</button>
+    </div>
+    <div class="reply-saved" id="replySaved">guardado ✦</div>
+  </section>
+
+  <footer>drielly &amp; juuj</footer>
+
+</main>
+
+<div class="celebration" id="celebration">
+  <canvas id="burst"></canvas>
+  <h3>ela marcou sim.</h3>
+  <p>vc acabou de fazer a drielly mais feliz e mais aliviada do universo. obrigada por ler ate aqui, e por deixar ela te amar desse tanto.</p>
+  <button onclick="closeCelebration()">voltar pra carta</button>
+</div>
+
+<script>
+  // ---------- starfield ----------
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function initStars(){
+    resize();
+    const count = Math.min(140, Math.floor((canvas.width*canvas.height)/9000));
+    stars = Array.from({length:count}, () => ({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*1.3 + 0.3,
+      baseAlpha: Math.random()*0.5 + 0.2,
+      phase: Math.random()*Math.PI*2,
+      speed: Math.random()*0.015 + 0.005
+    }));
+  }
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+  window.addEventListener('mousemove', (e) => {
+    targetX = (e.clientX / window.innerWidth - 0.5) * 22;
+    targetY = (e.clientY / window.innerHeight - 0.5) * 22;
+  });
+  function drawStars(t){
+    mouseX += (targetX - mouseX) * 0.04;
+    mouseY += (targetY - mouseY) * 0.04;
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+    for(const s of stars){
+      const alpha = reduced ? s.baseAlpha : s.baseAlpha + Math.sin(t*s.speed + s.phase)*0.25;
+      const parallax = s.r * 3;
+      ctx.beginPath();
+      ctx.arc(s.x + mouseX*(parallax/4), s.y + mouseY*(parallax/4), s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(244,237,224,${Math.max(0,alpha)})`;
+      ctx.fill();
+    }
+    if(!reduced) requestAnimationFrame(drawStars);
+  }
+  window.addEventListener('resize', initStars);
+  initStars();
+  requestAnimationFrame(drawStars);
+
+  // ---------- reveal on scroll ----------
+  const cards = document.querySelectorAll('.text-card');
+  const dots = { 1: document.getElementById('dot-1'), 2: document.getElementById('dot-2'), 3: document.getElementById('dot-3'), 4: document.getElementById('dot-4') };
+  const lines = { 0: document.getElementById('line-0'), 1: document.getElementById('line-1'), 2: document.getElementById('line-2'), 3: document.getElementById('line-3') };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        const idx = entry.target.dataset.index;
+        if(dots[idx]) dots[idx].classList.add('lit');
+        if(lines[idx-1]) lines[idx-1].classList.add('filled');
+      }
+    });
+  }, { threshold: 0.35 });
+  cards.forEach(c => observer.observe(c));
+
+  // ---------- grifar (highlight favorite lines) ----------
+  function toggleGrifo(el){
+    el.classList.toggle('grifado');
+    updateGrifoCount(el.closest('.text-card'));
+    saveGrifos();
+  }
+  function updateGrifoCount(card){
+    const idx = card.dataset.index;
+    const total = card.querySelectorAll('.grifavel.grifado').length;
+    const counter = document.getElementById('grifo-count-' + idx);
+    if(!counter) return;
+    if(total === 0){
+      counter.textContent = '';
+      counter.classList.remove('show');
+    } else if(total === 1){
+      counter.textContent = 'uma frase grifada ✦';
+      counter.classList.add('show');
+    } else {
+      counter.textContent = total + ' frases grifadas ✦';
+      counter.classList.add('show');
+    }
+  }
+  function saveGrifos(){
+    const states = Array.from(document.querySelectorAll('.grifavel')).map(p => p.classList.contains('grifado'));
+    try{ localStorage.setItem('proposta_grifos', JSON.stringify(states)); }catch(e){}
+  }
+  function loadGrifos(){
+    try{
+      const saved = JSON.parse(localStorage.getItem('proposta_grifos') || '[]');
+      const paras = document.querySelectorAll('.grifavel');
+      saved.forEach((on, i) => { if(on && paras[i]) paras[i].classList.add('grifado'); });
+      document.querySelectorAll('.text-card').forEach(updateGrifoCount);
+    }catch(e){}
+  }
+
+  // ---------- reply box ----------
+  function saveReply(){
+    const box = document.getElementById('replyBox');
+    try{ localStorage.setItem('proposta_reply', box.value); }catch(e){}
+    const saved = document.getElementById('replySaved');
+    saved.classList.add('show');
+    setTimeout(() => saved.classList.remove('show'), 2200);
+  }
+  function clearReply(){
+    document.getElementById('replyBox').value = '';
+    try{ localStorage.removeItem('proposta_reply'); }catch(e){}
+  }
+  function loadReply(){
+    try{
+      const saved = localStorage.getItem('proposta_reply');
+      if(saved) document.getElementById('replyBox').value = saved;
+    }catch(e){}
+  }
+  function loadAnswer(){
+    try{
+      const saved = localStorage.getItem('proposta_answer');
+      if(saved) mark(saved, true);
+    }catch(e){}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadGrifos();
+    loadReply();
+    loadAnswer();
+  });
+
+  // ---------- the question ----------
+  let answered = false;
+  function mark(which, silent){
+    const sim = document.getElementById('choice-sim');
+    const nao = document.getElementById('choice-nao');
+    const response = document.getElementById('response');
+
+    if(which === 'sim'){
+      if(sim.classList.contains('marked')){
+        // desmarcar
+        sim.classList.remove('marked');
+        response.textContent = '';
+        response.classList.remove('show');
+        try{ localStorage.removeItem('proposta_answer'); }catch(e){}
+        return;
+      }
+      sim.classList.add('marked');
+      nao.classList.remove('marked');
+      response.textContent = 'ela marcou sim, mor.';
+      response.classList.add('show');
+      try{ localStorage.setItem('proposta_answer', 'sim'); }catch(e){}
+      if(!silent) setTimeout(() => showCelebration(), 500);
+    } else {
+      if(nao.classList.contains('marked')){
+        // desmarcar
+        nao.classList.remove('marked');
+        response.textContent = '';
+        response.classList.remove('show');
+        try{ localStorage.removeItem('proposta_answer'); }catch(e){}
+        return;
+      }
+      nao.classList.add('marked');
+      sim.classList.remove('marked');
+      response.textContent = 'tudo bem. seu coracao sabe a resposta certa, sem pressa.';
+      response.classList.add('show');
+      try{ localStorage.setItem('proposta_answer', 'nao'); }catch(e){}
+    }
+  }
+
+  // ---------- celebration burst ----------
+  function showCelebration(){
+    document.getElementById('celebration').classList.add('show');
+    burstStars();
+  }
+  function closeCelebration(){
+    document.getElementById('celebration').classList.remove('show');
+  }
+
+  function burstStars(){
+    const bc = document.getElementById('burst');
+    const bctx = bc.getContext('2d');
+    bc.width = window.innerWidth;
+    bc.height = window.innerHeight;
+
+    const colors = ['246,185,203', '232,196,104', '221,157,149', '255,255,255'];
+    let allParticles = [];
+    let running = true;
+
+    function launchShell(x, y){
+      const count = 70 + Math.floor(Math.random()*40);
+      const color = colors[Math.floor(Math.random()*colors.length)];
+      for(let i=0;i<count;i++){
+        const angle = Math.random()*Math.PI*2;
+        const speed = Math.random()*5.5 + 2;
+        allParticles.push({
+          x, y,
+          vx: Math.cos(angle)*speed,
+          vy: Math.sin(angle)*speed,
+          life: 1,
+          decay: Math.random()*0.012 + 0.008,
+          color,
+          size: Math.random()*2.2 + 1.2,
+          trail: []
+        });
+      }
+    }
+
+    // rising trail + burst helper
+    function shellFrom(x0, y0, x1, y1, delay){
+      setTimeout(() => {
+        // rising streak
+        let steps = 18;
+        let i = 0;
+        const riseColor = colors[Math.floor(Math.random()*colors.length)];
+        const riseInterval = setInterval(() => {
+          i++;
+          const px = x0 + (x1-x0)*(i/steps);
+          const py = y0 + (y1-y0)*(i/steps);
+          allParticles.push({ x:px, y:py, vx:(Math.random()-0.5)*0.4, vy:0.4, life:0.5, decay:0.05, color:riseColor, size:1.6, trail:[] });
+          if(i >= steps){
+            clearInterval(riseInterval);
+            launchShell(x1, y1);
+          }
+        }, 14);
+      }, delay);
+    }
+
+    const w = bc.width, h = bc.height;
+    // several shells launching from bottom to varied points, staggered
+    shellFrom(w*0.5, h, w*0.5, h*0.32, 0);
+    shellFrom(w*0.2, h, w*0.22, h*0.4, 250);
+    shellFrom(w*0.8, h, w*0.78, h*0.38, 500);
+    shellFrom(w*0.35, h, w*0.4, h*0.22, 900);
+    shellFrom(w*0.65, h, w*0.62, h*0.28, 1250);
+    shellFrom(w*0.5, h, w*0.5, h*0.45, 1700);
+    shellFrom(w*0.15, h, w*0.18, h*0.3, 2100);
+    shellFrom(w*0.85, h, w*0.82, h*0.32, 2450);
+
+    let frame = 0;
+    function animate(){
+      bctx.clearRect(0,0,bc.width,bc.height);
+      let alive = false;
+      allParticles.forEach(p => {
+        if(p.life <= 0) return;
+        alive = true;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045;
+        p.vx *= 0.99;
+        p.life -= p.decay;
+        bctx.beginPath();
+        bctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        bctx.fillStyle = `rgba(${p.color},${Math.max(0,p.life)})`;
+        bctx.fill();
+      });
+      allParticles = allParticles.filter(p => p.life > 0);
+      frame++;
+      if((alive || frame < 220) && frame < 420) requestAnimationFrame(animate);
+    }
+    animate();
+  }
+</script>
+
+</body>
+</html>
